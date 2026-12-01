@@ -1,3 +1,4 @@
+---
 # spa-api blue deployment
 apiVersion: apps/v1
 kind: Deployment
@@ -56,6 +57,7 @@ spec:
           initialDelaySeconds: 10
           periodSeconds: 5
 
+---
 # spa-api green deployment
 apiVersion: apps/v1
 kind: Deployment
