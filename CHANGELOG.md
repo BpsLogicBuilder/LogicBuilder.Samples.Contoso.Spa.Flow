@@ -1,3 +1,4 @@
+* 2026-12-01 - AB#280: Fix invalid bash.
 * 2026-12-01 - AB#280: Get AKS Credentials for kubectl.
 * 2026-12-01 - AB#280: Blue/Green deployment for Contoso.Spa.Flow.
 * 2026-11-16 - AB#269: Turn on Application Insights.
