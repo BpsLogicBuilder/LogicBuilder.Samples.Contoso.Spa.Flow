@@ -1,3 +1,4 @@
+* 2026-12-01 - AB#280: Add document separators to deployment.yaml.
 * 2026-12-01 - AB#280: Rename image tag place holders.
 * 2026-12-01 - AB#280: Fix invalid bash.
 * 2026-12-01 - AB#280: Get AKS Credentials for kubectl.
