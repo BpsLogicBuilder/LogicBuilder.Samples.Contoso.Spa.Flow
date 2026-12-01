@@ -159,12 +159,12 @@ jobs:
         
         if [ "${{ env.ACTIVE_SLOT }}" == "blue" ]; then
           TARGET_SLOT="green"
-          GREEN_IMAGE_TAG = "${{ env.IMAGE_TAG }}"
-          BLUE_IMAGE_TAG = "${{ env.ACTIVE_TAG }}"
+          GREEN_IMAGE_TAG="${{ env.IMAGE_TAG }}"
+          BLUE_IMAGE_TAG="${{ env.ACTIVE_TAG }}"
         else
           TARGET_SLOT="blue"
-          GREEN_IMAGE_TAG = "${{ env.ACTIVE_TAG }}"
-          BLUE_IMAGE_TAG = "${{ env.IMAGE_TAG }}"
+          GREEN_IMAGE_TAG="${{ env.ACTIVE_TAG }}"
+          BLUE_IMAGE_TAG="${{ env.IMAGE_TAG }}"
         fi
 
         sed -e "s|ACR_NAME|${{ env.ACR_NAME }}|g" \
