@@ -109,6 +109,27 @@ jobs:
           echo "contoso_app_namespace=$CONTOSO_APP_NAMESPACE" >> $GITHUB_OUTPUT
           echo "contoso_spa_api_serviceaccount_name=$CONTOSO_SPA_API_SERVICEACCOUNT_NAME" >> $GITHUB_OUTPUT
 
+    - name: Get Deployment Details
+      id: current_deployment
+      env:
+         CONTOSO_APP_NAMESPACE: ${{ steps.get_deployment_outputs.outputs.contoso_app_namespace }}
+      run: |
+        SERVICE_NAME="contoso-spa-api"
+        DEPLOYMENT_PREFIX="contoso-spa-api"
+
+        CURRENT_SLOT=$(kubectl get service "$SERVICE_NAME" -n "${{ env.CONTOSO_APP_NAMESPACE }}" -o jsonpath='{.spec.selector.slot}')
+        if [ -z "$CURRENT_SLOT" ]; then
+          echo "No active slot found. Defaulting to blue."
+          CURRENT_SLOT="blue"
+        fi
+
+        ACTIVE_DEPLOYMENT="${DEPLOYMENT_PREFIX}-${CURRENT_SLOT}"
+        CURRENT_IMAGE=$(kubectl get deployment "$ACTIVE_DEPLOYMENT" -n "${{ env.CONTOSO_APP_NAMESPACE }}" -o jsonpath='{.spec.template.spec.containers[0].image}')
+        CURRENT_TAG="${CURRENT_IMAGE##*:}"
+
+        echo "current_slot=$CURRENT_SLOT" >> "$GITHUB_OUTPUT"
+        echo "current_tag=$CURRENT_TAG" >> "$GITHUB_OUTPUT"
+
     - name: Build and Upload Image
       env:
         IMAGE_TAG: "v1.0.${{ github.run_number }}"
@@ -127,15 +148,30 @@ jobs:
 
     - name: Deploy Manifext
       env:
+        ACTIVE_SLOT: ${{ steps.current_deployment.outputs.current_slot }}
+        ACTIVE_TAG: ${{ steps.current_deployment.outputs.current_tag }}
         ACR_NAME: ${{ steps.get_deployment_outputs.outputs.acr_name }}
         APP_CONFIG_ENDPOINT: ${{ steps.get_deployment_outputs.outputs.app_config_endpoint }}
         IMAGE_TAG: "v1.0.${{ github.run_number }}"
         CONTOSO_APP_NAMESPACE: ${{ steps.get_deployment_outputs.outputs.contoso_app_namespace }}
         CONTOSO_SPA_API_SERVICEACCOUNT_NAME: ${{ steps.get_deployment_outputs.outputs.contoso_spa_api_serviceaccount_name }}
       run: |
+        
+        if [ "${{ env.ACTIVE_SLOT }}" == "blue" ]; then
+          TARGET_SLOT="green"
+          GREEN_IMAGE_TAG = "${{ env.IMAGE_TAG }}"
+          BLUE_IMAGE_TAG = "${{ env.ACTIVE_TAG }}"
+        else
+          TARGET_SLOT="blue"
+          GREEN_IMAGE_TAG = "${{ env.ACTIVE_TAG }}"
+          BLUE_IMAGE_TAG = "${{ env.IMAGE_TAG }}"
+        fi
+
         sed -e "s|ACR_NAME|${{ env.ACR_NAME }}|g" \
         -e "s|APP_CONFIG_ENDPOINT|${{ env.APP_CONFIG_ENDPOINT }}|g" \
-        -e "s|IMAGE_TAG|${{ env.IMAGE_TAG }}|g" \
+        -e "s|GREEN_IMAGE_TAG|$GREEN_IMAGE_TAG|g" \
+        -e "s|BLUE_IMAGE_TAG|$BLUE_IMAGE_TAG|g" \
         -e "s|CONTOSO_APP_NAMESPACE|${{ env.CONTOSO_APP_NAMESPACE }}|g" \
         -e "s|CONTOSO_SPA_API_SERVICEACCOUNT_NAME|${{ env.CONTOSO_SPA_API_SERVICEACCOUNT_NAME }}|g" \
         infrastructure/aks/deployment.yaml | kubectl apply -f - -n ${{ env.CONTOSO_APP_NAMESPACE }}
+        kubectl patch service contoso-spa-api -p "{\"spec\":{\"selector\":{\"app\":\"contoso-spa-api\",\"slot\":\"$TARGET_SLOT\"}}}"
