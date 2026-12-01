@@ -129,10 +129,17 @@ jobs:
           echo "No active slot found. Defaulting to blue."
           CURRENT_SLOT="blue"
         fi
-
+        
         ACTIVE_DEPLOYMENT="${DEPLOYMENT_PREFIX}-${CURRENT_SLOT}"
-        CURRENT_IMAGE=$(kubectl get deployment "$ACTIVE_DEPLOYMENT" -n "${{ env.CONTOSO_APP_NAMESPACE }}" -o jsonpath='{.spec.template.spec.containers[0].image}')
-        CURRENT_TAG="${CURRENT_IMAGE##*:}"
+
+        if kubectl get deployment "$ACTIVE_DEPLOYMENT" -n "${{ env.CONTOSO_APP_NAMESPACE }}" >/dev/null 2>&1; then
+          echo "Deployment exists"
+          CURRENT_IMAGE=$(kubectl get deployment "$ACTIVE_DEPLOYMENT" -n "${{ env.CONTOSO_APP_NAMESPACE }}" -o jsonpath='{.spec.template.spec.containers[0].image}')
+          CURRENT_TAG="${CURRENT_IMAGE##*:}"
+        else
+          echo "Deployment does not exist"
+          CURRENT_TAG="v1.0.0"
+        fi
 
         echo "current_slot=$CURRENT_SLOT" >> "$GITHUB_OUTPUT"
         echo "current_tag=$CURRENT_TAG" >> "$GITHUB_OUTPUT"
@@ -169,9 +176,9 @@ jobs:
 
         sed -e "s|ACR_NAME|${{ env.ACR_NAME }}|g" \
         -e "s|APP_CONFIG_ENDPOINT|${{ env.APP_CONFIG_ENDPOINT }}|g" \
-        -e "s|GREEN_IMAGE_TAG|$GREEN_IMAGE_TAG|g" \
-        -e "s|BLUE_IMAGE_TAG|$BLUE_IMAGE_TAG|g" \
+        -e "s|GREEN_IMG_TAG|$GREEN_IMAGE_TAG|g" \
+        -e "s|BLUE_IMG_TAG|$BLUE_IMAGE_TAG|g" \
         -e "s|CONTOSO_APP_NAMESPACE|${{ env.CONTOSO_APP_NAMESPACE }}|g" \
         -e "s|CONTOSO_SPA_API_SERVICEACCOUNT_NAME|${{ env.CONTOSO_SPA_API_SERVICEACCOUNT_NAME }}|g" \
         infrastructure/aks/deployment.yaml | kubectl apply -f - -n ${{ env.CONTOSO_APP_NAMESPACE }}
-        kubectl patch service contoso-spa-api -p "{\"spec\":{\"selector\":{\"app\":\"contoso-spa-api\",\"slot\":\"$TARGET_SLOT\"}}}"
+        kubectl patch service contoso-spa-api -n ${{ env.CONTOSO_APP_NAMESPACE }} -p "{\"spec\":{\"selector\":{\"app\":\"contoso-spa-api\",\"slot\":\"$TARGET_SLOT\"}}}"
