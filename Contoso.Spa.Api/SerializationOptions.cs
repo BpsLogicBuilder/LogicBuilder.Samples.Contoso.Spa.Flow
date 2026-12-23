@@ -19,8 +19,8 @@ namespace Contoso.Spa.Api
                 var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
                 options.Converters.Add(new DescriptorConverter());
-                options.Converters.Add(new ModelConverter());
-                options.Converters.Add(new ObjectConverter(typeof(WeatherForecast).Assembly, typeof(DescriptorConverter).Assembly, typeof(StudentModel).Assembly));
+                options.Converters.Add(new ModelConverter(typeof(StudentModel).Assembly));
+                options.Converters.Add(new ObjectConverter(typeof(WeatherForecast).Assembly, typeof(DescriptorConverter).Assembly, typeof(StudentModel).Assembly, typeof(string).Assembly));
 
                 _default = options;
 
