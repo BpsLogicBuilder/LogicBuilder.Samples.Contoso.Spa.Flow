@@ -2,7 +2,7 @@ on: [workflow_dispatch]
 name: Deploy to AKS
 
 env:
-  DOTNET_VERSION: "10.0.x"
+  DOTNET_VERSION: "11.0.x"
   NODE_VERSION: "22.x"
   PROJECT_NAME: "LogicBuilder.Samples.Contoso.Spa.Flow"
 
@@ -138,7 +138,7 @@ jobs:
           CURRENT_TAG="${CURRENT_IMAGE##*:}"
         else
           echo "Deployment does not exist"
-          CURRENT_TAG="v1.0.0"
+          CURRENT_TAG="latest"
         fi
 
         echo "current_slot=$CURRENT_SLOT" >> "$GITHUB_OUTPUT"
