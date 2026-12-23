@@ -174,7 +174,6 @@
 		<PackageReference Include="LogicBuilder.EntityFrameworkCore" Version="9.0.0" />
     <PackageReference Include="LogicBuilder.RulesDirector" Version="2.0.6" />
     <PackageReference Include="LogicBuilder.Structures" Version="8.1.1" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
     <PackageReference Include="System.CodeDom" Version="11.0.1" />
   </ItemGroup>
 
